@@ -1,0 +1,25 @@
+name: macOS build audit
+
+on:
+  push:
+    branches:
+      - audit/MacOSVerificationSkipper-qa-2027-01-01
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode toolchain
+        run: xcodebuild -version
+      - name: Inspect project schemes
+        run: xcodebuild -list -project SkipVerification.xcodeproj
+      - name: Build without code signing
+        run: xcodebuild -project SkipVerification.xcodeproj -scheme SkipVerification -configuration Debug -sdk macosx CODE_SIGNING_ALLOWED=NO build
